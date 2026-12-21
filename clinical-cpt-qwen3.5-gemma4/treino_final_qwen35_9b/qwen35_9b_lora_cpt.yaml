@@ -1,0 +1,55 @@
+### Pré-treino continuado (CPT) com LoRA — Qwen3.5-9B-Base em notas clínicas (Hospital + BRATECA + SPN + guia)
+### Uso: llamafactory-cli train qwen35_9b_lora_cpt.yaml   (antes: aplicar patch_lf_collator.py — ver LEIAME.md)
+### Retomar após queda: descomente resume_from_checkpoint (último checkpoint-N em output_dir) e rode o mesmo comando.
+
+### modelo
+model_name_or_path: Qwen/Qwen3.5-9B-Base
+trust_remote_code: true
+freeze_vision_tower: true          # modelo multimodal: só a parte de texto é treinada
+
+### método
+stage: pt                          # pré-treino continuado (loss em todos os tokens)
+do_train: true
+finetuning_type: lora
+lora_target: all                   # atenção completa + atenção linear (in_proj_qkv/z/a/b, out_proj) + MLP
+lora_rank: 128                     # teste usou 64; 128 = mais capacidade para o corpus inteiro
+lora_alpha: 256                    # 2 x rank (mesma escala do teste)
+lora_dropout: 0.0
+
+### dados (dataset_info.json nesta pasta; dataset_dir aponta para a pasta com os .jsonl de _organizado/cpt)
+dataset: clin_hospital,clin_brateca,clin_spn,clin_guia
+dataset_dir: /workspace/dados      # AJUSTE: pasta com os .jsonl + este dataset_info.json
+template: empty                    # NÃO usar qwen3_5: o template de chat troca o EOS por <|im_end|>
+cutoff_len: 4096
+packing: true                      # notas concatenadas com <|endoftext|> e cortadas em blocos de 4096
+preprocessing_num_workers: 16
+overwrite_cache: true
+tokenized_path: /workspace/cache_tokenizado   # AJUSTE: tokeniza uma vez e reaproveita na retomada
+
+### saída e checkpoints (em armazenamento PERSISTENTE: network volume)
+output_dir: /workspace/saida/qwen35_9b_lora_cpt   # AJUSTE
+logging_steps: 10
+save_strategy: steps
+save_steps: 330                    # ~1 h numa H100 (10,8 s/passo medidos no teste)
+save_total_limit: 3
+overwrite_output_dir: false
+plot_loss: true
+report_to: none                    # ou wandb
+include_num_input_tokens_seen: true
+# resume_from_checkpoint: /workspace/saida/qwen35_9b_lora_cpt/checkpoint-XXXX
+
+### treino
+per_device_train_batch_size: 1     # com 4 sequências, os logits (vocabulário de 248 mil) estouram 80 GB
+gradient_accumulation_steps: 16    # lote efetivo: 16 x 4096 = 65.536 tokens por passo (1 GPU)
+learning_rate: 2.0e-4
+num_train_epochs: 2.0              # ~3.238 passos por época -> ~6.477 passos no total (1 GPU)
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+weight_decay: 0.0
+max_grad_norm: 1.0
+bf16: true
+gradient_checkpointing: true
+ddp_timeout: 180000000
+seed: 42
+
+### sem avaliação durante o treino (o benchmark é feito à parte, no Modal): economiza ~45 min de GPU

@@ -77,3 +77,8 @@ Source and more information in [MED-LLM-BR-openvino](https://github.com/cabelo/M
 }
 ```
 
+
+### Clinical continued pre-training of Qwen3.5-9B and Gemma 4 E4B
+Continued pre-training with LoRA of two newer open base models, Qwen3.5-9B-Base and Gemma 4 E4B, on Brazilian Portuguese clinical text (hospital notes, BRATECA admissions rendered as text, and SPN). The code covers corpus building and de-identification, training, and the benchmark (bits per character, end-of-note prediction, cloze, generation, memorization and canaries), with Clinical-BR-LlaMA-2-7B and Clinical-BR-Mistral-7B among the comparison models.
+
+Code and instructions: [clinical-cpt-qwen3.5-gemma4](clinical-cpt-qwen3.5-gemma4/). The paper is under review; the citation will be added here.

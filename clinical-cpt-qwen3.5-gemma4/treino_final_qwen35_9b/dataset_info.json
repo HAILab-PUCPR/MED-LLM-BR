@@ -1,0 +1,8 @@
+{
+ "clin_hospital": {"file_name": "hospital_train.jsonl", "columns": {"prompt": "text"}},
+ "clin_brateca": {"file_name": "brateca_train.jsonl", "columns": {"prompt": "text"}},
+ "clin_spn": {"file_name": "spn_train.jsonl", "columns": {"prompt": "text"}},
+ "clin_guia": {"file_name": "brateca_guia_preparo_train.jsonl", "columns": {"prompt": "text"}},
+ "clin_hospital_val": {"file_name": "hospital_val.jsonl", "columns": {"prompt": "text"}},
+ "clin_brateca_val": {"file_name": "brateca_val.jsonl", "columns": {"prompt": "text"}}
+}
