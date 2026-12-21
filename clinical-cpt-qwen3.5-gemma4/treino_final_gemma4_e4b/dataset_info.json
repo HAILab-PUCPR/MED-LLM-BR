@@ -1,0 +1,6 @@
+{
+ "clin_hospital": {"file_name": "hospital_train_gemma.jsonl", "columns": {"prompt": "text"}},
+ "clin_brateca": {"file_name": "brateca_train_gemma.jsonl", "columns": {"prompt": "text"}},
+ "clin_spn": {"file_name": "spn_train_gemma.jsonl", "columns": {"prompt": "text"}},
+ "clin_guia": {"file_name": "brateca_guia_preparo_train_gemma.jsonl", "columns": {"prompt": "text"}}
+}

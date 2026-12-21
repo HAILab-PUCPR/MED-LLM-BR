@@ -1,0 +1,36 @@
+# Versões usadas e validadas no teste (Modal, H100, 18-19/10/2026). Python 3.11, CUDA 13.0.
+torch==2.12.1
+torchvision
+torchaudio
+transformers==5.12.0
+peft==0.21.2
+accelerate==1.15.0
+datasets==4.0.0
+trl==0.24.0                      # >= 0.25 removeu AutoModelForCausalLMWithValueHead (importado pelo LlamaFactory)
+bitsandbytes
+flash-linear-attention==0.5.2    # atenção linear do Qwen3.5 (caminho rápido)
+sentencepiece
+tiktoken
+safetensors
+hf-transfer
+einops
+numpy
+pandas
+scipy
+matplotlib
+tyro<0.9.0
+fire
+omegaconf
+packaging
+protobuf
+pyyaml
+pydantic
+av
+modelscope
+torchdata
+gradio
+uvicorn
+fastapi
+sse-starlette
+# causal-conv1d==1.7.0 -> compilar à parte (ver LEIAME.md)
+# LlamaFactory -> git clone + commit 1fded918ac47 + pip install -e . --no-deps (ver LEIAME.md)

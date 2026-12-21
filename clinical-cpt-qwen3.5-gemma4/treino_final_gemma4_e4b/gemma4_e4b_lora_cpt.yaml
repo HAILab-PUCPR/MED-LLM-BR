@@ -1,0 +1,57 @@
+### Pré-treino continuado (CPT) com LoRA — Gemma 4 E4B em notas clínicas (Hospital + BRATECA + SPN + guia)
+### Uso: llamafactory-cli train gemma4_e4b_lora_cpt.yaml   (antes: preparar_dados_gemma.py — ver LEIAME.md)
+### Retomar após queda: descomente resume_from_checkpoint (último checkpoint-N em output_dir) e rode o mesmo comando.
+
+### modelo
+model_name_or_path: google/gemma-4-E4B
+trust_remote_code: true
+freeze_vision_tower: true          # modelo multimodal: só a parte de texto é treinada
+
+### método
+stage: pt
+do_train: true
+finetuning_type: lora
+lora_target: all                   # atenção + MLP de todas as camadas
+lora_rank: 128                     # teste usou 64
+lora_alpha: 256                    # 2 x rank (mesma escala do teste)
+lora_dropout: 0.0
+
+### dados: arquivos *_gemma.jsonl = notas com "<bos>" no início (gerados por preparar_dados_gemma.py)
+dataset: clin_hospital,clin_brateca,clin_spn,clin_guia
+dataset_dir: /workspace/dados_gemma   # AJUSTE: pasta com os *_gemma.jsonl + o dataset_info.json desta pasta
+template: empty                    # NÃO usar gemma4: o template de chat troca o EOS por <turn|>
+cutoff_len: 4096
+packing: true                      # <bos> nota <eos> <bos> nota <eos> ... cortado em blocos de 4096
+preprocessing_num_workers: 16
+overwrite_cache: true
+tokenized_path: /workspace/cache_tokenizado_gemma   # AJUSTE
+
+### saída e checkpoints (em armazenamento PERSISTENTE: network volume)
+output_dir: /workspace/saida/gemma4_e4b_lora_cpt   # AJUSTE
+logging_steps: 10
+save_strategy: steps
+save_steps: 240                    # ~1 h numa H100 (~4.340 tokens/s medidos no teste)
+save_total_limit: 3
+overwrite_output_dir: false
+plot_loss: true
+report_to: none
+include_num_input_tokens_seen: true
+# resume_from_checkpoint: /workspace/saida/gemma4_e4b_lora_cpt/checkpoint-XXXX
+
+### treino
+per_device_train_batch_size: 1     # vocabulário de 262 mil: logits grandes
+gradient_accumulation_steps: 16    # 16 x 4096 = 65.536 tokens por passo (1 GPU)
+learning_rate: 2.0e-4              # estável no teste (norma do gradiente ~1-1,6)
+num_train_epochs: 2.0              # ~3.213 passos por época -> ~6.427 no total (1 GPU)
+                                   # PLANO EM 2 ETAPAS: manter 2.0 e parar no 1º checkpoint depois de N/2 (fim da época 1);
+                                   # retomar depois com este MESMO arquivo. NÃO trocar para 1.0: a agenda cosine mudaria.
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+weight_decay: 0.0
+max_grad_norm: 1.0
+bf16: true
+gradient_checkpointing: true
+ddp_timeout: 180000000
+seed: 42
+
+### sem avaliação durante o treino (o benchmark é feito à parte, no Modal)
