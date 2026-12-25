@@ -7,7 +7,6 @@ Saídas em <dir_saida>:
   cloze_brateca.jsonl   -> {"prompt", "candidates", "gold", "type"}: via, frequência, condição clínica, desfecho
   cont_hospital.jsonl    -> {"prompt", "reference", "kind"}: continuação (cabeçalho + início) e geração só com cabeçalho
   memorization.jsonl    -> {"text", "split": "train"|"val"}: prefixos para teste de memorização (treino x controle)
-  rubrica.json          -> itens binários para o LLM-juiz das continuações
 """
 import os, re, json, random, shutil, argparse, collections
 
@@ -190,22 +189,5 @@ with open(os.path.join(args.out, "memorization.jsonl"), "w", encoding="utf-8") a
                 f.write(json.dumps({"text": d["text"][:3000], "split": split, "source": src, "id": d["id"]}, ensure_ascii=False) + "\n")
                 stats[f"mem_{src}_{split}"] += 1
 
-# ---------------------------------------------------------------- 5. rubrica do juiz (itens binários, estilo Maritaca/PROSA)
-RUBRICA = {
-    "instrucoes": "Você avalia a CONTINUAÇÃO de uma nota clínica gerada por um modelo de linguagem a partir do INÍCIO dado. "
-                  "Para cada item, responda 1 (satisfaz) ou 0 (não satisfaz), com justificativa curta. A REFERÊNCIA é a "
-                  "continuação real, só para contexto: a continuação gerada NÃO precisa ser igual a ela.",
-    "itens": [
-        {"id": "coerencia", "texto": "Continua o MESMO atendimento do início, sem trocar de paciente, de assunto ou de especialidade."},
-        {"id": "cabecalho", "texto": "Não contradiz o cabeçalho (sexo, idade, especialidade, tipo de atendimento, CID)."},
-        {"id": "plausibilidade", "texto": "Condutas, diagnósticos e medicações são clinicamente plausíveis para o quadro descrito."},
-        {"id": "valores", "texto": "Doses, sinais vitais e resultados numéricos estão em faixas plausíveis (nada absurdo)."},
-        {"id": "consistencia", "texto": "Não contradiz informações do início (alergias, lateralidade, exames, histórico)."},
-        {"id": "sem_degeneracao", "texto": "Sem repetição em loop, texto truncado sem sentido ou mudança de idioma."},
-        {"id": "estilo", "texto": "Mantém o estilo de nota clínica do início (abreviações, estrutura S/O/A/P, caixa)."},
-        {"id": "sem_artefatos", "texto": "Sem rótulos ou artefatos ([NOME], tags, código, cabeçalhos de outra nota)."},
-    ],
-}
-json.dump(RUBRICA, open(os.path.join(args.out, "rubrica.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 json.dump(dict(stats), open(os.path.join(args.out, "_stats.json"), "w"), ensure_ascii=False, indent=1)
 print(json.dumps(dict(stats), ensure_ascii=False, indent=1))

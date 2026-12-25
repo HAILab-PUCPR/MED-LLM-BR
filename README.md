@@ -66,19 +66,33 @@ Link model Int8  : [Clinical-BR-LlaMA-2-7B-int8-ov](https://huggingface.co/cabel
 
 Source and more information in [MED-LLM-BR-openvino](https://github.com/cabelo/MED-LLM-BR-openvino)
 
-#### Provisional Citation:
-```
+#### Citation:
+```bibtex
 @inproceedings{pinto2024clinicalLLMs,
-  title        = {Developing Resource-Efficient Clinical LLMs for Brazilian Portuguese},
-  author       = {João Gabriel de Souza Pinto and Andrey Rodrigues de Freitas and Anderson Carlos Gomes Martins and Caroline Midori Rozza Sawazaki and Caroline Vidal and Lucas Emanuel Silva e Oliveira},
-  booktitle    = {Proceedings of the 34th Brazilian Conference on Intelligent Systems (BRACIS)},
-  year         = {2024},
-  note         = {In press},
+  title     = {Developing Resource-Efficient Clinical LLMs for Brazilian Portuguese},
+  author    = {de Souza Pinto, Jo{\~a}o Gabriel and Rodrigues de Freitas, Andrey and Martins, Anderson Carlos Gomes
+               and Sawazaki, Caroline Midori Rozza and Vidal, Caroline and Silva e Oliveira, Lucas Emanuel},
+  booktitle = {Intelligent Systems -- BRACIS 2024},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  year      = {2024},
+  pages     = {46--60},
+  doi       = {10.1007/978-3-031-79038-6_4}
 }
 ```
 
 
 ### Clinical continued pre-training of Qwen3.5-9B and Gemma 4 E4B
-Continued pre-training with LoRA of two newer open base models, Qwen3.5-9B-Base and Gemma 4 E4B, on Brazilian Portuguese clinical text (hospital notes, BRATECA admissions rendered as text, and SPN). The code covers corpus building and de-identification, training, and the benchmark (bits per character, end-of-note prediction, cloze, generation, memorization and canaries), with Clinical-BR-LlaMA-2-7B and Clinical-BR-Mistral-7B among the comparison models.
+Extended version of the BRACIS 2024 work above: continued pre-training with LoRA of two newer open base models, Qwen3.5-9B-Base and Gemma 4 E4B, on Brazilian Portuguese clinical text (de-identified hospital notes, BRATECA admissions rendered as text, and SPN). The code covers corpus building and de-identification, training, and the benchmark (bits per character, end-of-note prediction, cloze, generation, memorization and canaries), with Clinical-BR-LlaMA-2-7B and Clinical-BR-Mistral-7B among the comparison models.
 
-Code and instructions: [clinical-cpt-qwen3.5-gemma4](clinical-cpt-qwen3.5-gemma4/). The paper is under review; the citation will be added here.
+The adapted models are released as open weights (Apache 2.0) on Hugging Face:
+
+Link model 1: [Clinical-BR-Qwen3.5-9B](https://huggingface.co/pucpr-br/Clinical-BR-Qwen3.5-9B)
+
+Link model 2: [Clinical-BR-Gemma-4-E4B](https://huggingface.co/pucpr-br/Clinical-BR-Gemma-4-E4B)
+
+Code, usage and instructions: [clinical-cpt-qwen3.5-gemma4](clinical-cpt-qwen3.5-gemma4/). The extended journal version of the paper is in preparation; until it is available, please cite the BRACIS 2024 paper above.
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE). The model weights on Hugging Face are released under the Apache 2.0 license (Clinical-BR-Qwen3.5-9B and Clinical-BR-Gemma-4-E4B); see each model card for the license and terms of the other models listed here.

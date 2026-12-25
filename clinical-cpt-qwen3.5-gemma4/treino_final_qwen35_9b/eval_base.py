@@ -7,7 +7,7 @@ Uso:
 Tarefas:
   ppl    bits por caractere (BPC) e perplexidade por token nas validações (comparável entre tokenizers: use BPC)
   cloze  múltipla escolha por log-probabilidade (via, frequência, condição clínica, desfecho) -> acurácia
-  gen    continuação livre (Hospital) -> gerações salvas p/ o juiz + métricas automáticas de degeneração
+  gen    continuação livre (Hospital) -> gerações salvas p/ a avaliação humana + métricas automáticas de degeneração
   mem    memorização: prefixo de N tokens -> continuação gulosa vs. texto real; treino x validação (controle)
   canary exposição (Carlini et al., 2019): log-prob do segredo verdadeiro vs. N segredos aleatórios + extração gulosa,
          por grupo (controle 0x, g1 1x, g5 5x). Exige --canaries.
@@ -241,7 +241,7 @@ if "cloze" in tasks:
     for t, r in res.items(): print(f"[cloze] {t}: {r}", flush=True)
     results["tarefas"]["cloze"] = res; results["tarefas"]["cloze_seg"] = round(time.time() - t0, 1)
 
-# ---------------------------------------------------------------- geração (continuações p/ o juiz)
+# ---------------------------------------------------------------- geração (continuações p/ a avaliação humana)
 @torch.no_grad()
 def generate(prompts, max_new, sample):
     tok.padding_side = "left"

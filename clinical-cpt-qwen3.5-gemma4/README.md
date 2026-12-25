@@ -1,11 +1,46 @@
 # Clinical continued pre-training of Qwen3.5-9B and Gemma 4 E4B for Brazilian Portuguese
 
-Code for the second contribution of MED-LLM-BR: continued pre-training (CPT) with LoRA of two open base models,
-**Qwen3.5-9B-Base** and **Gemma 4 E4B**, on Brazilian Portuguese clinical text. It covers the whole pipeline: building
-and de-identifying the corpus, training, and the benchmark used in the paper. Comments and log messages in the code are
-in Portuguese.
+Code for the extended journal version of the BRACIS 2024 paper *Developing Resource-Efficient Clinical LLMs for
+Brazilian Portuguese* (Pinto et al., 2024). The extension applies continued pre-training (CPT) with LoRA to two open base
+models, **Qwen3.5-9B-Base** and **Gemma 4 E4B**, on de-identified Brazilian Portuguese clinical notes and BRATECA. It
+covers the whole pipeline: building and de-identifying the corpus, training, and the benchmark used in the paper.
+Comments and log messages in the code are in Portuguese.
 
-> Paper under review. The citation will be added here once it is available.
+> Status: the extended journal version is in preparation. Until it is available, please cite the BRACIS 2024 paper
+> (see [How to cite](#how-to-cite)).
+
+## Models
+
+The adapted models are released as open weights under the Apache 2.0 license on Hugging Face:
+
+| Model | Base model |
+|---|---|
+| [pucpr-br/Clinical-BR-Qwen3.5-9B](https://huggingface.co/pucpr-br/Clinical-BR-Qwen3.5-9B) | Qwen3.5-9B-Base |
+| [pucpr-br/Clinical-BR-Gemma-4-E4B](https://huggingface.co/pucpr-br/Clinical-BR-Gemma-4-E4B) | Gemma 4 E4B |
+
+Both are base (non-instruction-tuned) models: they continue clinical text and are meant for research, not for clinical
+decision making. To download them, accept the terms of use on the model page (in particular, not attempting to
+re-identify any person) and log in with `hf auth login`.
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+repo = "pucpr-br/Clinical-BR-Qwen3.5-9B"  # or "pucpr-br/Clinical-BR-Gemma-4-E4B"
+tok = AutoTokenizer.from_pretrained(repo)
+model = AutoModelForCausalLM.from_pretrained(repo, dtype=torch.bfloat16, device_map="auto")
+
+prompt = ("Especialidade: Cardiologia | Paciente: sexo feminino, 62 anos\n"
+          "Paciente refere dispneia aos médios esforços há 2 semanas, nega dor torácica. HAS em uso de")
+inputs = tok(prompt, return_tensors="pt").to(model.device)
+out = model.generate(**inputs, max_new_tokens=200, do_sample=True, temperature=0.7, top_p=0.9,
+                     eos_token_id=tok.eos_token_id)
+print(tok.decode(out[0, inputs.input_ids.shape[1]:], skip_special_tokens=True))
+```
+
+The prompt is synthetic. Gemma needs `<bos>` at the start of the input (the tokenizer adds it by default); Qwen does not
+use a BOS token. Both models end a note by emitting the end-of-sequence token, so keep `eos_token_id`. See the model
+cards for the results and the intended use.
 
 ## Contents
 
@@ -32,11 +67,10 @@ in Portuguese.
 | `build_benchmark.py` | Benchmark from the validation split only (BPC, end of note, cloze, continuation prompts, memorization prefixes) |
 | `insert_canaries.py` | Canary notes for the memorization test (Carlini et al., 2019) |
 | `audit_corpus.py`, `profile_output.py` | Audit of the final files (tags, duplicates across files, PHI patterns) |
-| `judge_rubric.py` | Rubric scoring of generations with an LLM judge (OpenAI-compatible API) |
 
 ## Data
 
-No data is distributed here.
+This repository contains no patient data, no model weights and no canary secrets.
 
 - **Hospital notes** (a hospital group in Curitiba, 2013–2018): private, used under ethics approval. Not available.
 - **BRATECA 1.1**: available on [PhysioNet](https://physionet.org/content/brateca/) to credentialed users who sign its
@@ -47,9 +81,6 @@ No data is distributed here.
 
 The canary seed is secret: `insert_canaries.py` requires `--seed`, and whoever knows it can rebuild the canary secrets.
 The canary list (`canaries.json`) must stay outside the training data.
-
-The adapted model weights are not released, because a small number of identifiers remained in the training notes after
-de-identification (see the Limitations section of the paper).
 
 ## Running
 
@@ -96,3 +127,29 @@ python montar_tabelao.py                                # results table
 
 `treino_final_qwen35_9b/eval_base.py` holds the metrics (bits per character, end-of-note accuracy, cloze, generation,
 memorization, canaries) and can also run locally. Generation uses temperature 0.7, top-p 0.9 and seed 0.
+
+## How to cite
+
+Until the extended journal version is available, please cite the BRACIS 2024 paper:
+
+```bibtex
+@inproceedings{pinto2024clinicalLLMs,
+  title     = {Developing Resource-Efficient Clinical LLMs for Brazilian Portuguese},
+  author    = {de Souza Pinto, Jo{\~a}o Gabriel and Rodrigues de Freitas, Andrey and Martins, Anderson Carlos Gomes
+               and Sawazaki, Caroline Midori Rozza and Vidal, Caroline and Silva e Oliveira, Lucas Emanuel},
+  booktitle = {Intelligent Systems -- BRACIS 2024},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  year      = {2024},
+  pages     = {46--60},
+  doi       = {10.1007/978-3-031-79038-6_4}
+}
+```
+
+The extended journal version (Qwen3.5-9B and Gemma 4 E4B) is in preparation; its citation will be added here.
+
+## License
+
+The code in this repository is released under the [MIT License](../LICENSE). The model weights on Hugging Face are
+released under the Apache 2.0 license. The data sources keep their own terms (BRATECA: PhysioNet credentialed data use
+agreement).
